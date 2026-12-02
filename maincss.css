@@ -572,3 +572,35 @@ header .wrap {
   animation: gold-glint 5s ease-in-out infinite;
   pointer-events: none;
 }
+/* Generate Itinerary button — animated shimmer */
+.actions button[onclick="showRequest()"] {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  background: linear-gradient(110deg, #0b6bcb, #0b6bcb, #0b6bcb) !important;
+  color: white !important;
+}
+
+.actions button[onclick="showRequest()"]::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -65%;
+  width: 35%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,.85),
+    transparent
+  );
+  transform: skewX(-22deg);
+  animation: gold-glint 3.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+    min-height: 48px !important;
+  padding: 13px 26px !important;
+  font-size: 16px !important;
+  font-weight: 750 !important;
+  border-radius: 12px !important;
+}
