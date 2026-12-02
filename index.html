@@ -562,6 +562,7 @@ clinicRadiusCacheKey = key;
 return clinicRadiusCache;
 }
 
+
 function clinicMatches(c) {
   const q = el('clinicSearch').value.trim().toLowerCase();
   const location = stopQuery();
@@ -569,22 +570,26 @@ function clinicMatches(c) {
   let inStop = true;
 
   if (location) {
-    const s = stops[activeStop] || {};
-    const parts = location.split(',').map(x => x.trim());
+    const parts = location.split(',').map(x => x.trim().toLowerCase());
 
-if (hasCityCoordinates()) {
-  const distance = clinicDistance(c);
-  const radius = getClinicRadius();
+    // Always prioritize an exact CSV city/state match.
+    const exactCityMatch =
+      parts.length >= 2 &&
+      String(c.city || '').trim().toLowerCase() === parts[0] &&
+      String(c.state || '').trim().toLowerCase() === parts[1];
 
-  // Expand the search radius to include the closest clinic,
-  // with an additional 10-mile buffer.
-  inStop = distance !== null && distance <= radius;
+    if (exactCityMatch) {
+      inStop = true;
+
+    } else if (hasCityCoordinates()) {
+      const distance = clinicDistance(c);
+      const radius = getClinicRadius();
+
+      // Include nearby clinics, but never exclude an exact city match.
+      inStop = distance !== null && distance <= radius;
 
     } else if (parts.length >= 2) {
-      // Fallback when the city has no saved coordinates.
-      inStop =
-        String(c.city || '').toLowerCase() === parts[0] &&
-        String(c.state || '').toLowerCase() === parts[1];
+      inStop = false;
 
     } else {
       inStop = [
