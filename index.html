@@ -458,6 +458,7 @@ function resetPlan(){
   stops=[];selected={};activeStop=0;renderStops();el('planner').style.display='none';
   el('clinicSearch').value=''; if(markerLayer)markerLayer.clearLayers(); window.scrollTo({top:0,behavior:'smooth'});
   addStop();loadClinics();
+  window.location.reload();
 }
 function renderCityList(){
   el('cityList').innerHTML=stops.map((s,i)=>{
