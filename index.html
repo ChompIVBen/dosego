@@ -92,7 +92,7 @@
             <div id="activeCityDates" style="font-size:13px;color:var(--muted)"></div>
           </div>
           <div style="display:flex;gap:8px">
-            <input id="clinicSearch" placeholder="Search clinic" oninput="renderClinics()" style="max-width:220px; display: none">
+            <input id="clinicSearch" placeholder="Search clinic" style="max-width:220px; display: none">
           </div>
         </div>
         <div id="map"></div>
@@ -237,8 +237,14 @@ function moveStop(i,dir){
   if(activeStop===i)activeStop=j;else if(activeStop===j)activeStop=i;
   renderStops(); renderCityList(); if(stops.length)selectCity(activeStop);
 }
-function updateStop(i,k,v){stops[i][k]=v;}
-
+function updateStop(i, k, v) {
+  stops[i][k] = v;
+  if (k === 'city') {            // typed over a picked city: drop old location
+    delete stops[i].searchCity;
+    delete stops[i].latitude;
+    delete stops[i].longitude;
+  }
+}
 async function showCitySuggestions(stopIndex, query) {
   const box = el(`city-suggestions-${stopIndex}`);
   if (!box) return;
@@ -537,103 +543,130 @@ function clinicDistance(c) {
 
   return distanceMiles(lat, lng, clinicLat, clinicLng);
 }
-let clinicRadiusCacheKey = '';
-let clinicRadiusCache = 10;
-
-function getClinicRadius() {
-if (!hasCityCoordinates()) return 10;
-
-const s = stops[activeStop] || {};
-const key = `${s.latitude}|${s.longitude}|${clinics.length}`;
-
-// Reuse the result when the same city is selected.
-if (key === clinicRadiusCacheKey) return clinicRadiusCache;
-
-const distances = clinics
-.filter(c => !c.cityOnly)
-.map(c => clinicDistance(c))
-.filter(d => d !== null && Number.isFinite(d));
-
-if (!distances.length) {
-clinicRadiusCache = 10;
-} else {
-clinicRadiusCache = Math.max(10, Math.min(...distances) + 10);
-}
-
-clinicRadiusCacheKey = key;
-return clinicRadiusCache;
-}
 
 
-function clinicMatches(c) {
+
+
+
+const NEARBY_CLINIC_RADIUS_MILES = 25;
+let currentClinicList = [];
+let currentClinicRadius = null;
+
+function getClinicMatches() {
   const q = el('clinicSearch').value.trim().toLowerCase();
   const location = stopQuery();
+  const parts = location.split(',').map(x => x.trim());
 
-  let inStop = true;
+  const hasCoordinates = hasCityCoordinates();
 
-  if (location) {
-    const parts = location.split(',').map(x => x.trim().toLowerCase());
+  const availableClinics = clinics.filter(c => !c.cityOnly);
 
-    // Always prioritize an exact CSV city/state match.
-    const exactCityMatch =
-      parts.length >= 2 &&
-      String(c.city || '').trim().toLowerCase() === parts[0] &&
-      String(c.state || '').trim().toLowerCase() === parts[1];
+  // Find exact city/state matches once.
+  const exactMatches = parts.length >= 2
+    ? availableClinics.filter(c =>
+        String(c.city || '').trim().toLowerCase() === parts[0] &&
+        String(c.state || '').trim().toLowerCase() === parts[1]
+      )
+    : [];
 
-    if (exactCityMatch) {
-      inStop = true;
+  let radius = NEARBY_CLINIC_RADIUS_MILES;
+  let distances = new Map();
 
-    } else if (hasCityCoordinates()) {
+  // If there are no exact matches, calculate distances once.
+  if (location && !exactMatches.length && hasCoordinates) {
+    let nearestDistance = Infinity;
+
+    for (const c of availableClinics) {
       const distance = clinicDistance(c);
-      const radius = getClinicRadius();
 
-      // Include nearby clinics, but never exclude an exact city match.
-      inStop = distance !== null && distance <= radius;
+      if (distance !== null) {
+        distances.set(c.key, distance);
+        nearestDistance = Math.min(nearestDistance, distance);
+      }
+    }
 
-    } else if (parts.length >= 2) {
-      inStop = false;
-
-    } else {
-      inStop = [
-        c.city,
-        c.address,
-        c.zip
-      ].some(value =>
-        String(value || '').toLowerCase().includes(location)
+    // Extend the radius beyond the nearest clinic.
+    if (Number.isFinite(nearestDistance)) {
+      radius = Math.max(
+        NEARBY_CLINIC_RADIUS_MILES,
+        nearestDistance + 10
       );
     }
   }
 
-  if (!inStop) return false;
+  currentClinicRadius = radius;
 
-  if (!q) return true;
+  const results = [];
 
-  return [
-    c.title,
-    c.program,
-    c.address,
-    c.city,
-    c.state,
-    c.zip,
-    c.phone
-  ].some(value =>
-    String(value || '').toLowerCase().includes(q)
+  for (const c of availableClinics) {
+    let inStop = true;
+
+    if (location) {
+      const exactCityMatch = exactMatches.includes(c);
+
+      if (exactMatches.length) {
+        inStop = exactCityMatch;
+
+      } else if (hasCoordinates) {
+        const distance = distances.get(c.key);
+
+        inStop =
+          distance !== undefined &&
+          distance <= radius;
+
+      } else if (parts.length >= 2) {
+        inStop = false;
+
+      } else {
+        inStop = [
+          c.city,
+          c.address,
+          c.zip
+        ].some(value =>
+          String(value || '').toLowerCase().includes(location)
+        );
+      }
+    }
+
+    if (!inStop) continue;
+
+    if (q) {
+      const matchesSearch = [
+        c.title,
+        c.program,
+        c.address,
+        c.city,
+        c.state,
+        c.zip,
+        c.phone
+      ].some(value =>
+        String(value || '').toLowerCase().includes(q)
+      );
+
+      if (!matchesSearch) continue;
+    }
+
+    results.push(c);
+  }
+
+  return results.sort(
+    (a, b) => Number(b.promoted) - Number(a.promoted)
   );
 }
+
 
 function renderClinics(){
   if(!el('clinicResults'))return;
 
   if(!clinics.length){
+    currentClinicList = [];
     el('clinicResults').innerHTML='<div class="empty">Clinic data has not loaded. Make sure clinics.csv is in the same folder as this HTML file and open the site through a web server.</div>';
     if(markerLayer)markerLayer.clearLayers();
     return;
   }
 
-const list = clinics
-  .filter(c => !c.cityOnly)
-  .filter(clinicMatches)
-  .sort((a,b) => Number(b.promoted) - Number(a.promoted));
+currentClinicList = getClinicMatches();
+const list = currentClinicList;
 
   el('clinicResults').innerHTML=list.length?list.map(c=>{
     const idx=clinics.indexOf(c);
@@ -761,11 +794,11 @@ function initMap(){
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
   markerLayer=L.layerGroup().addTo(map);
 }
+
 function focusMap() {
   if (!map) return;
 
-  const points = clinics
-    .filter(clinicMatches)
+  const points = currentClinicList
     .map(c => [
       Number(c.latitude),
       Number(c.longitude)
@@ -775,24 +808,25 @@ function focusMap() {
       Number.isFinite(point[1])
     );
 
-  // Include the searched city center so the map shows
-  // the relationship between the city and nearby clinics.
-  if (hasCityCoordinates()) {
-    const s = stops[activeStop];
-
-    points.push([
-      Number(s.latitude),
-      Number(s.longitude)
-    ]);
-  }
-
   if (points.length > 1) {
     map.fitBounds(points, {
       padding: [40, 40],
       maxZoom: 13
     });
+
   } else if (points.length === 1) {
     map.setView(points[0], 13);
+
+  } else if (hasCityCoordinates()) {
+    const s = stops[activeStop];
+
+    map.setView([
+      Number(s.latitude),
+      Number(s.longitude)
+    ], 10);
+
+  } else {
+    map.setView([39.5, -98.35], 4);
   }
 }
 function highlightClinicCard(idx) {
