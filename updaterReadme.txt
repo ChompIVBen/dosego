@@ -8,7 +8,7 @@ It needs Python 3
 2. Copy these three files into it:
    - `updater.py`
    - `clinics.csv` (the current list)
-   - the new SAMHSA export, renamed to `samhsa.csv` https://www.samhsa.gov/find-help/locators/opioid-treatment-program-directory
+   - the new SAMHSA export, renamed to `samhsa.csv` https://www.samhsa.gov/find-help/locators/opioid-treatment-program-directory (export all so should be like 2,000+)
 3. Open a terminal in that folder.
 
 ## 2. Run the merge
