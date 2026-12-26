@@ -620,31 +620,6 @@ function clinicMatches(c) {
     String(value || '').toLowerCase().includes(q)
   );
 }
-const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
-  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-document.addEventListener('click', (e) => {
-  const link = e.target.closest('a.map-link');
-  if (!link || !isIOS) return;           // non-iOS: normal Google link
-  e.preventDefault();
-
-  const q = encodeURIComponent(link.dataset.q);
-  const apple  = `https://maps.apple.com/?q=${q}`;
-  const google = `https://www.google.com/maps/search/?api=1&query=${q}`;
-
-  const sheet = document.createElement('div');
-  sheet.className = 'map-sheet';
-  sheet.innerHTML = `
-    <div class="map-sheet-box">
-      <a href="${apple}" target="_blank" rel="noopener noreferrer">Apple Maps</a>
-      <a href="${google}" target="_blank" rel="noopener noreferrer">Google Maps</a>
-      <button type="button">Cancel</button>
-    </div>`;
-  sheet.addEventListener('click', (ev) => {
-    if (ev.target === sheet || ev.target.tagName === 'BUTTON' || ev.target.tagName === 'A') sheet.remove();
-  });
-  document.body.appendChild(sheet);
-});
 
 function renderClinics(){
   if(!el('clinicResults'))return;
@@ -689,7 +664,7 @@ const list = clinics
         <div class="clinic-meta">
           ${
             c.address
-              ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.title || ''} ${c.address}`.trim())}" class="map-link" data-q="${esc(`${c.title || ''} ${c.address}`.trim())}" target="_blank" rel="noopener noreferrer">${esc(c.address)}</a>`
+              ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.title || ''} ${c.address}`)}" target="_blank" rel="noopener noreferrer">${esc(c.address)}</a>`
               : 'Address not listed'
           }<br>
           ${c.phone ? `📞 ${esc(c.phone)}` : ''}
@@ -930,7 +905,7 @@ markerByKey.set(c.key, marker);
         <br>
         ${
           c.address
-            ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.title || ''} ${c.address}`.trim())}" class="map-link" data-q="${esc(`${c.title || ''} ${c.address}`.trim())}" target="_blank" rel="noopener noreferrer">${esc(c.address)}</a>`
+            ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.title||''} ${c.address}`)}" target="_blank" rel="noopener noreferrer">${esc(c.address)}</a>`
             : 'Address not listed'
         }
         ${c.phone?`<br><a href="tel:${esc(c.phone.replace(/[^0-9+]/g,''))}">${esc(c.phone)}</a>`:''}
