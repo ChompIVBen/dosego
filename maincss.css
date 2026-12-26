@@ -604,3 +604,31 @@ header .wrap {
   font-weight: 750 !important;
   border-radius: 12px !important;
 }
+/* Keep the navigation above the map */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 2000;
+}
+
+/* Keep the map in its own lower stacking layer */
+#planner {
+  position: relative;
+  z-index: 0;
+}
+
+.map-card {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+
+#map {
+  position: relative;
+  z-index: 0;
+}
+
+/* Account for the sticky header when jumping to sections */
+html {
+  scroll-padding-top: 90px;
+}
