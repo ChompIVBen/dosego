@@ -604,3 +604,6 @@ header .wrap {
   font-weight: 750 !important;
   border-radius: 12px !important;
 }
+.map-sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:9999}
+.map-sheet-box{width:100%;max-width:420px;background:#fff;border-radius:14px 14px 0 0;padding:12px;display:flex;flex-direction:column;gap:8px}
+.map-sheet-box a,.map-sheet-box button{padding:14px;text-align:center;border-radius:10px;background:#f2f2f7;color:#0b6bcb;font-size:17px;border:0;text-decoration:none}
