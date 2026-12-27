@@ -986,7 +986,7 @@ function buildRequestText(){
   stops.forEach((s,i)=>{
     const c=selected[i]||{};
 
-    out+=`---\nCity: ${s.city}\nRequested dates: ${fmt(s.first)} to (final dose on) ${fmt(s.last)}\nClinic: ${c.title||'Not selected'}\n${c.program&&c.program!==c.title?'Program: '+c.program+'\n':''}Address: ${c.address||'Not listed'}\nPhone: ${c.phone||'Not listed'}`;
+    out+=`---\nCity: ${s.city}\nRequested dates: ${fmt(s.first)} – ${fmt(s.last)} (final dose)\nClinic: ${c.title||'Not selected'}\n${c.program&&c.program!==c.title?'Program: '+c.program+'\n':''}Address: ${c.address||'Not listed'}\nPhone: ${c.phone||'Not listed'}`;
 
     if(c.promoted){
       out+=`\nHours: ${c.hours||'Not listed'}`;

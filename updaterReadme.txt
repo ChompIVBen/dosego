@@ -4,7 +4,7 @@ Merges the latest SAMHSA opioid treatment program export into `clinics.csv`.
 It needs Python 3
 
 ## 1. Set up
-1. Make a new folder, for example `update-2026-12`.
+1. Make a new folder on your desktop.
 2. Copy these three files into it:
    - `updater.py`
    - `clinics.csv` (the current list)
@@ -34,12 +34,12 @@ Add `--keep-missing` to keep every old clinic that SAMHSA dropped.
 
 py updater.py --import-geocodio geocoded.csv --out clinics_updated.csv
 
-It prints how many rows still have no coordinates. Repeat steps 1-3 on later days until it reaches 0.
+It prints how many rows still have no coordinates. Repeat steps 1-3 on later days until it reaches 0. (due to the limits).
 
 
 make sure the report csvs all check out OK (the other generated csvs in the folder that show errors and other info). 
 
-*copy the new clinics_updated's data into the dosego official clinics.csv and update the "last updated" message via html.
+*copy the new clinics_updated's data into the dosego official clinics.csv and update the "last checked" date via html.
 
 
 TEST
