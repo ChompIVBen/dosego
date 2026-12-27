@@ -646,7 +646,7 @@ html {
   background: rgba(15, 23, 42, .68);
   align-items: center;
   justify-content: center;
-  padding: 0px;
+  padding: 0;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -656,12 +656,13 @@ html {
 }
 
 .request-dialog {
- width: 100%;
-max-width: none;
-height: 100%;
-max-height: none;
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
   padding: 26px;
-  border-radius: 20px;
+  border-radius: 0;
   box-sizing: border-box;
 
   display: flex;
@@ -739,25 +740,35 @@ max-height: none;
   flex: 1 1 auto;
 }
 
-/* Mobile */
+/* Mobile — true fullscreen */
 @media (max-width: 600px) {
   #requestModal {
-    padding: 12px;
-    padding-top: max(12px, env(safe-area-inset-top));
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: 100vw !important;
+    max-height: 100dvh !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 
-.request-dialog {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  border-radius: 0;
-}
+  .request-dialog {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    padding: 18px;
+    padding-top: max(18px, env(safe-area-inset-top));
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
 
   .request-header {
     gap: 10px;
-    align-items: flex-start;
+    align-items: center;
   }
 
   .request-header h2 {
@@ -800,13 +811,9 @@ max-height: none;
 
 /* Short mobile screens */
 @media (max-height: 650px) {
-.request-dialog {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  border-radius: 0;
-}
+  .request-dialog {
+    border-radius: 0;
+  }
 
   .request-header h2 {
     font-size: 20px;
@@ -820,6 +827,8 @@ max-height: none;
     margin-top: 8px;
   }
 }
+
+/* Request title and logo */
 .request-title {
   display: flex;
   align-items: center;
