@@ -856,3 +856,14 @@ body.modal-open {
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
+/* iPad Safari sticky header fix */
+header {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 2000;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
