@@ -856,14 +856,54 @@ body.modal-open {
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
-/* iPad Safari sticky header fix */
+/* Consistent sticky navigation */
 header {
   position: -webkit-sticky;
   position: sticky;
   top: 0;
   z-index: 2000;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+  background: rgba(255,255,255,.96);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+/* iPad and tablet fullscreen itinerary */
+#requestModal {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+.request-dialog {
+  position: relative;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#requestText {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.request-actions {
+  flex-shrink: 0;
+  padding-bottom: env(safe-area-inset-bottom);
 }
