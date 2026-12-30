@@ -1036,8 +1036,12 @@ function showRequest(){
   const missing=stops.filter((s,i)=>!selected[i]||!s.first||!s.last);
   if(missing.length){toast('Select a clinic and enter both dates for every stop first.');return;}
   el('requestText').value=buildRequestText();el('requestModal').style.display='flex';el('requestModal').setAttribute('aria-hidden','false');
+document.documentElement.classList.add('modal-open');
+document.body.classList.add('modal-open');
 }
-function closeRequest(){el('requestModal').style.display='none';el('requestModal').setAttribute('aria-hidden','true');}
+function closeRequest(){el('requestModal').style.display='none';el('requestModal').setAttribute('aria-hidden','true');
+document.documentElement.classList.remove('modal-open');
+document.body.classList.remove('modal-open');}
 function copyRequest(){
   const text = el('requestText').value;
   const btn = el('requestCopy');
